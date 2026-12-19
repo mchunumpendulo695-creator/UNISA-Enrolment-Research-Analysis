@@ -1,0 +1,88 @@
+============================================================
+PART 1 - UNISA TOTAL ENROLMENT TREND
+============================================================
+Rows dropped because of missing values: 0
+ Year  Unisa Enrolment Total   Change  Change (%)
+ 2017                 344015      NaN         NaN
+ 2018                 373979  29964.0        8.71
+ 2019                 342797 -31182.0       -8.34
+ 2020                 392050  49253.0       14.37
+ 2021                 342995 -49055.0      -12.51
+ 2022                 362215  19220.0        5.60
+
+Highest enrolment year: 2020 (392,050)
+Lowest enrolment year:  2019 (342,797)
+Average annual enrolment: 359,675
+
+============================================================
+PART 2 - GRADUATION RATE AND GAP BY COLLEGE (2022)
+============================================================
+Ranking by graduation rate (highest to lowest):
+1. GRADUATE SCHOOL OF BUSINESS LEADERSHIP - 47.95%
+2. AGRICULTURE AND ENVIRONMENTAL SCIENCES - 14.37%
+3. ECONOMIC AND MANAGEMENT SCIENCES - 14.23%
+4. EDUCATION - 13.81%
+5. HUMAN SCIENCES - 13.49%
+6. LAW - 11.46%
+7. SCIENCE ENGINEERING AND TECHNOLOGY - 10.56%
+8. GRADUATE STUDIES - 10.48%
+9. ACCOUNTING SCIENCES - 9.94%
+10. OCCASIONAL - 0.00%
+
+Highest graduation rate: GRADUATE SCHOOL OF BUSINESS LEADERSHIP (47.95%)
+Lowest graduation rate:  OCCASIONAL (0.00%)
+Largest gap between enrolments and graduations (headcount): EDUCATION (80,162)
+
+According to my analysis, OCCASIONAL has the weakest graduation rate, while EDUCATION has the largest headcount gap (largely a size effect).
+
+============================================================
+PART 3 - RESEARCH PERFORMANCE
+============================================================
+UNISA research publications by year:
+ Year  Publications
+ 2018        1299.0
+ 2019        1366.0
+ 2020        1323.0
+
+Masters graduates:
+ Year  Graduates  Change  Change (%)
+ 2010       90.0     NaN         NaN
+ 2011      190.0   100.0      111.11
+ 2012      321.0   131.0       68.95
+ 2013      314.0    -7.0       -2.18
+ 2014      587.0   273.0       86.94
+ 2015      513.0   -74.0      -12.61
+ 2016      655.0   142.0       27.68
+ 2017      532.0  -123.0      -18.78
+ 2018      527.0    -5.0       -0.94
+ 2019      551.0    24.0        4.55
+ 2020      643.1    92.1       16.72
+Highest Masters output: 2016 (655)
+Average Masters graduates per year: 448
+Linear trend: +48.5 graduates per year (increasing)
+
+PhD graduates:
+ Year  Graduates  Change  Change (%)
+ 2010       55.0     NaN         NaN
+ 2011       93.0    38.0       69.09
+ 2012      152.0    59.0       63.44
+ 2013      201.0    49.0       32.24
+ 2014      268.0    67.0       33.33
+ 2015      235.0   -33.0      -12.31
+ 2016      296.0    61.0       25.96
+ 2017      286.0   -10.0       -3.38
+ 2018      296.0    10.0        3.50
+ 2019      334.0    38.0       12.84
+ 2020      422.0    88.0       26.35
+Highest PhD output: 2020 (422)
+Average PhD graduates per year: 240
+Linear trend: +31.2 graduates per year (increasing)
+
+============================================================
+PART 4 - LINEAR REGRESSION FORECAST OF TOTAL ENROLMENT
+============================================================
+Trend: +1,351 students per year
+R-squared on the training data: 0.015
+Predicted enrolment for 2023: 364,405
+
+Reliability: the model uses only 6 yearly observations and a straight-line assumption, so treat the forecast as a rough estimate, not a precise prediction.

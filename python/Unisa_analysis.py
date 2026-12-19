@@ -1,188 +1,256 @@
+"""
+UNISA Enrolment, Graduation & Research Performance Analysis
+-----------------------------------------------------------
+Part 1  Enrolment trend analysis (Pandas)
+Part 2  College graduation-rate and enrolment-graduation gap analysis
+Part 3  Research performance (Masters / PhD graduates, publications)
+Part 4  Linear Regression forecast of total enrolment
+
+Run from the repository root:
+    python python/unisa_analysis.py
+
+Charts are saved to /charts and a text summary to /results/summary.txt.
+"""
+from pathlib import Path
+import sys
+
+import numpy as np
 import pandas as pd
-import sklearn.linear_model as sk
 import matplotlib.pyplot as plt
+from sklearn.linear_model import LinearRegression
 
-#Project 1
-uni_file = pd.read_excel(r"C:\Users\hp\Documents\Python Codes\Data\UNISA_Enrolments_Tidy.xlsx")
-print(uni_file.to_string())
+# ----------------------------- Settings ---------------------------------
+ROOT = Path(__file__).resolve().parent.parent
+DATA_DIR = ROOT / "data"
+CHART_DIR = ROOT / "charts"
+RESULTS_DIR = ROOT / "results"
 
-print()
-remove= uni_file.fillna(0)
-rem_dup = remove.drop_duplicates()
-yrs_enr = rem_dup[["Year", "Unisa Enrolment Total"]]
-yrs_enr = yrs_enr.drop_duplicates()
-print(yrs_enr)
+ENROLMENT_FILE = "UNISA_Enrolments_Tidy.xlsx"
+GRADUATION_FILE = "UNISA_Graduations_Tidy.xlsx"
+PUBLICATION_FILE = "Unisa_publication.xlsx"
+RESEARCH_GRAD_FILE = "Unisa M and D graduates.xlsx"
 
-print()
-sort_enr = yrs_enr.sort_values("Unisa Enrolment Total", ascending=True)
-print(f"Highest enrolment year: {sort_enr.iloc[-1]["Year"]}")
-print()
-print(f"Lowest enrolment year: {sort_enr.iloc[0]["Year"]}")
-print()
-for i in range(len(yrs_enr)-1):
-    new_enr = yrs_enr.iloc[i+1]["Unisa Enrolment Total"]
-    old_enr = yrs_enr.iloc[i]["Unisa Enrolment Total"]
+ENR_COL = "Unisa Enrolment Total"
+COLLEGE_YEAR = 2022      # year used for the college comparison
+PREDICT_YEAR = None      # None = predict the year after the last year in the data
+SHOW_PLOTS = False       # set True to open the charts on screen
 
-    enr_change = new_enr-old_enr
-
-    print(f"Enrolment difference from {yrs_enr.iloc[i]["Year"]} to {yrs_enr.iloc[i+1]["Year"]} is {enr_change}")
-print()
-for i in range(len(yrs_enr)-1):
-    new_enr = yrs_enr.iloc[i+1]["Unisa Enrolment Total"]
-    old_enr = yrs_enr.iloc[i]["Unisa Enrolment Total"]
-
-    perc_change = ((new_enr-old_enr)/old_enr)*100
-
-    print(f"Percentage difference from {yrs_enr.iloc[i]["Year"]} to {yrs_enr.iloc[i+1]["Year"]} is {round(perc_change,2)}%")
-print()
-avg_enr = yrs_enr["Unisa Enrolment Total"].mean()
-print(f"Average annual enrolment: {round(avg_enr,0)} people")
-print()
-
-#Project 2
-grad_file = pd.read_excel(r"C:\Users\hp\Documents\Python Codes\Data\UNISA_Graduations_Tidy.xlsx")
-
-grad_file = grad_file.fillna(0)
-
-enrol_grad = grad_file[grad_file["Year"] == 2022][["College","Year","College Graduations","College Enrolment"]]
-
-enrol_grad["Graduation Rate"] = (enrol_grad["College Graduations"]/enrol_grad["College Enrolment"])*100
-
-grad_rate = enrol_grad.sort_values("Graduation Rate",ascending=False)
-
-print(f"College with the largest graduation rate is {grad_rate.iloc[0]['College']} with {round(grad_rate.iloc[0]['Graduation Rate'],2)}%")
-print()
-
-print(f"College with the smallest graduation rate is {grad_rate.iloc[-1]['College']} with {round(grad_rate.iloc[-1]['Graduation Rate'],2)}%")
-print()
-
-enrol_grad["Graduation Difference"] = enrol_grad["College Enrolment"] - enrol_grad["College Graduations"]
-
-grad_diff = enrol_grad.sort_values("Graduation Difference",ascending=False)
-print("Ranking by Graduation Rate")
-print(f"College with the largest graduation difference is {grad_diff.iloc[0]['College']} with {grad_diff.iloc[0]['Graduation Difference']}")
-print()
-
-grad_rate = enrol_grad.sort_values("Graduation Rate",ascending=False)
-
-for i in range(len(grad_rate)):
-    print(f"{i+1}. {grad_rate.iloc[i]['College']} - {round(grad_rate.iloc[i]['Graduation Rate'],2)}%")
-
-enrol_grad.plot.bar(x="College", y="Graduation Rate", color="green")
-plt.title("Graduation Rate by College (2022)")
-plt.xlabel("College")
-plt.ylabel("Graduation Rate (%)")
-plt.xticks(rotation=15,fontsize=5)
-plt.grid(True, axis="y")
-plt.savefig("Graduation_Rate_by_College")
-#plt.show()
-
-enrol_grad.plot.bar(x="College", y="Graduation Difference", color="blue")
-plt.title("Graduation Difference by College (2022)")
-plt.xlabel("College")
-plt.ylabel("Graduation Difference (People)")
-plt.xticks(rotation=15, fontsize=5)
-plt.grid(True, axis="y")
-plt.savefig("Graduation_Difference_by_College")
-#plt.show()
-print()
-print("According to my analysis, Occassional College has the biggest gap because it had the lowest graduation rate.\nEven though Education College has the lagest difference between enrolment and graduates,\nit is due to the large number of people in Education College.")
-print()
-
-#Project 3 
-re_pub = pd.read_excel(r"C:\Users\hp\Documents\Python Codes\Data\Unisa_publication.xlsx")
-
-re_pub = re_pub[re_pub["Institution"] == "UNISA"][["Year","Publications"]]
-print(re_pub)
-print()
-re_grad = pd.read_excel(r"C:\Users\hp\Documents\Python Codes\Data\Unisa M and D graduates.xlsx")
-
-re_master = re_grad[re_grad["Degree"]=="Masters"][["Year","Graduates"]]
-print(re_master)
-print()
-print(re_master.describe())
-print()
-re_PhD = re_grad[re_grad["Degree"]=="Doctoral "][["Year","Graduates"]]
-print(re_PhD)
-print()
-print(re_PhD.describe())
-print()
-sort_grad = re_master.sort_values("Graduates",ascending=False)
-print(f"Year with highest Master ouput: {sort_grad.iloc[0]["Year"]}")
-print()
-sort_grad = re_PhD.sort_values("Graduates",ascending=False)
-print(f"Year with highest PhD ouput: {sort_grad.iloc[0]["Year"]}")
-print()
-for i in range(len(re_master)-1):
-    new_grad = re_master.iloc[i+1]["Graduates"]
-    old_grad = re_master.iloc[i]["Graduates"]
-
-    grad_change = new_grad - old_grad
-
-    print(f"Enrolment difference in Master Graduates from {re_master.iloc[i]["Year"]} to {re_master.iloc[i+1]["Year"]} is {round(grad_change)}")
-print() 
-for i in range(len(re_PhD)-1):
-    new_gra = re_PhD.iloc[i+1]["Graduates"]
-    old_gra = re_PhD.iloc[i]["Graduates"]
-
-    gra_change = new_gra - old_gra
-
-    print(f"Gradutes difference in PhD Graduates from {re_PhD.iloc[i]["Year"]} to {re_PhD.iloc[i+1]["Year"]} is {round(gra_change)}") 
-print() 
-
-re_master.plot.line(x="Year", y="Graduates", color="green")
-plt.title("Master Graduates by year")
-plt.xlabel("Year")
-plt.ylabel("Master Graduates")
-plt.grid(True, axis="y")
-plt.savefig("Master Graduates by year")
-plt.show()
-
-re_PhD.plot.line(x="Year", y="Graduates", color="blue")
-plt.title("Phd Graduates by year")
-plt.xlabel("Year")
-plt.ylabel("PhD Graduates")
-plt.grid(True, axis="y")
-plt.savefig("PhD Graduates by year")
-plt.show()
-print()
-
-print("According to my analysis Unisa's research performance over time is going to increase\nPhD Researchers performance is excelent with Geometric Growth Curve.\nI would recommend they investigate further in Master Researchers with a Logistic Growth Curve")
-print()
-
-#Project 4
-
-x = yrs_enr[["Year"]]
-y = yrs_enr["Unisa Enrolment Total"]
-
-learn = sk.LinearRegression()
-learn.fit(x,y)
-
-user = int(input("Enter the year to predict Unisa enrolment: "))
-
-predictions=learn.predict([[user]])[0]
- 
-print(f"The predicted enrolment  is {round(predictions)}")
-print()
-print("Due to the data not being perfectly linear (fluctating) we can't get a perfect prediction only a rough estimate")
+REPORT = []
 
 
+def log(message=""):
+    """Print a line and keep it for results/summary.txt."""
+    print(message)
+    REPORT.append(str(message))
 
 
+def load_excel(filename):
+    path = DATA_DIR / filename
+    if not path.exists():
+        sys.exit(f"Missing data file: {path}\n"
+                 "Place your Excel files in the 'data' folder (see README).")
+    return pd.read_excel(path)
 
 
+def save_chart(fig, name):
+    CHART_DIR.mkdir(exist_ok=True)
+    fig.tight_layout()
+    fig.savefig(CHART_DIR / name, dpi=150)
+    if SHOW_PLOTS:
+        plt.show()
+    plt.close(fig)
 
 
+# ------------------------- Part 1: Enrolment trend -----------------------
+def enrolment_analysis():
+    log("=" * 60)
+    log("PART 1 - UNISA TOTAL ENROLMENT TREND")
+    log("=" * 60)
+
+    df = load_excel(ENROLMENT_FILE)
+    enr = df[["Year", ENR_COL]].drop_duplicates()
+    dropped = int(enr.isna().any(axis=1).sum())
+    enr = enr.dropna().copy()
+    enr["Year"] = enr["Year"].astype(int)
+    enr = enr.sort_values("Year").reset_index(drop=True)
+    log(f"Rows dropped because of missing values: {dropped}")
+
+    enr["Change"] = enr[ENR_COL].diff()
+    enr["Change (%)"] = enr[ENR_COL].pct_change() * 100
+    log(enr.round(2).to_string(index=False))
+    log()
+
+    high = enr.loc[enr[ENR_COL].idxmax()]
+    low = enr.loc[enr[ENR_COL].idxmin()]
+    log(f"Highest enrolment year: {int(high['Year'])} ({high[ENR_COL]:,.0f})")
+    log(f"Lowest enrolment year:  {int(low['Year'])} ({low[ENR_COL]:,.0f})")
+    log(f"Average annual enrolment: {enr[ENR_COL].mean():,.0f}")
+    log()
+
+    fig, ax = plt.subplots(figsize=(8, 5))
+    ax.plot(enr["Year"], enr[ENR_COL], marker="o", color="tab:green")
+    ax.set_title("UNISA Total Enrolment by Year")
+    ax.set_xlabel("Year")
+    ax.set_ylabel("Enrolment")
+    ax.set_xticks(enr["Year"])
+    ax.grid(True, axis="y")
+    save_chart(fig, "enrolment_trend.png")
+    return enr
 
 
+# ------------------------ Part 2: College comparison ---------------------
+def college_analysis():
+    log("=" * 60)
+    log(f"PART 2 - GRADUATION RATE AND GAP BY COLLEGE ({COLLEGE_YEAR})")
+    log("=" * 60)
+
+    df = load_excel(GRADUATION_FILE)
+    cols = ["College", "Year", "College Graduations", "College Enrolment"]
+    d = df[df["Year"] == COLLEGE_YEAR][cols].dropna().copy()
+    d = d[d["College Enrolment"] > 0]
+    if d.empty:
+        log(f"No usable college rows found for {COLLEGE_YEAR}.")
+        return
+
+    d["Graduation Rate (%)"] = d["College Graduations"] / d["College Enrolment"] * 100
+    d["Enrolment-Graduation Gap"] = d["College Enrolment"] - d["College Graduations"]
+    ranked = d.sort_values("Graduation Rate (%)", ascending=False).reset_index(drop=True)
+
+    log("Ranking by graduation rate (highest to lowest):")
+    for i, row in ranked.iterrows():
+        log(f"{i + 1}. {row['College']} - {row['Graduation Rate (%)']:.2f}%")
+    log()
+
+    best, worst = ranked.iloc[0], ranked.iloc[-1]
+    biggest_gap = d.loc[d["Enrolment-Graduation Gap"].idxmax()]
+    log(f"Highest graduation rate: {best['College']} ({best['Graduation Rate (%)']:.2f}%)")
+    log(f"Lowest graduation rate:  {worst['College']} ({worst['Graduation Rate (%)']:.2f}%)")
+    log(f"Largest gap between enrolments and graduations (headcount): "
+        f"{biggest_gap['College']} ({biggest_gap['Enrolment-Graduation Gap']:,.0f})")
+    log()
+    log(f"According to my analysis, {worst['College']} has the weakest graduation "
+        f"rate, while {biggest_gap['College']} has the largest headcount gap "
+        "(largely a size effect).")
+    log()
+
+    fig, ax = plt.subplots(figsize=(9, 5))
+    ax.barh(ranked["College"][::-1], ranked["Graduation Rate (%)"][::-1], color="green")
+    ax.set_title(f"Graduation Rate by College ({COLLEGE_YEAR})")
+    ax.set_xlabel("Graduation rate (%)")
+    ax.grid(True, axis="x")
+    save_chart(fig, "graduation_rate_by_college.png")
+
+    by_gap = d.sort_values("Enrolment-Graduation Gap")
+    fig, ax = plt.subplots(figsize=(9, 5))
+    ax.barh(by_gap["College"], by_gap["Enrolment-Graduation Gap"], color="tab:blue")
+    ax.set_title(f"Enrolment-Graduation Gap by College ({COLLEGE_YEAR})")
+    ax.set_xlabel("Enrolments minus graduations (people)")
+    ax.grid(True, axis="x")
+    save_chart(fig, "graduation_gap_by_college.png")
 
 
+# ------------------------ Part 3: Research performance -------------------
+def research_analysis():
+    log("=" * 60)
+    log("PART 3 - RESEARCH PERFORMANCE")
+    log("=" * 60)
+
+    pub = load_excel(PUBLICATION_FILE)
+    inst = pub["Institution"].astype(str).str.strip().str.upper()
+    pub = pub[inst == "UNISA"][["Year", "Publications"]].dropna().sort_values("Year")
+    log("UNISA research publications by year:")
+    log(pub.to_string(index=False))
+    log()
+
+    if not pub.empty:
+        fig, ax = plt.subplots(figsize=(8, 5))
+        ax.plot(pub["Year"], pub["Publications"], marker="o", color="tab:purple")
+        ax.set_title("UNISA Research Publications by Year")
+        ax.set_xlabel("Year")
+        ax.set_ylabel("Publications")
+        ax.grid(True, axis="y")
+        save_chart(fig, "publications_by_year.png")
+
+    grads = load_excel(RESEARCH_GRAD_FILE)
+    grads["Degree"] = grads["Degree"].astype(str).str.strip()   # fixes "Doctoral "
+
+    for degree, label, colour in [("Masters", "Masters", "green"),
+                                  ("Doctoral", "PhD", "tab:blue")]:
+        d = (grads[grads["Degree"] == degree][["Year", "Graduates"]]
+             .dropna().sort_values("Year").reset_index(drop=True))
+        if d.empty:
+            log(f"No rows found for degree '{degree}'.")
+            continue
+
+        d["Change"] = d["Graduates"].diff()
+        d["Change (%)"] = d["Graduates"].pct_change() * 100
+        log(f"{label} graduates:")
+        log(d.round(2).to_string(index=False))
+
+        top = d.loc[d["Graduates"].idxmax()]
+        slope = np.polyfit(d["Year"], d["Graduates"], 1)[0]
+        direction = "increasing" if slope > 0 else "decreasing"
+        log(f"Highest {label} output: {int(top['Year'])} ({top['Graduates']:,.0f})")
+        log(f"Average {label} graduates per year: {d['Graduates'].mean():,.0f}")
+        log(f"Linear trend: {slope:+.1f} graduates per year ({direction})")
+        log()
+
+        fig, ax = plt.subplots(figsize=(8, 5))
+        ax.plot(d["Year"], d["Graduates"], marker="o", color=colour)
+        ax.set_title(f"{label} Graduates by Year")
+        ax.set_xlabel("Year")
+        ax.set_ylabel(f"{label} graduates")
+        ax.grid(True, axis="y")
+        save_chart(fig, f"{label.lower()}_graduates_by_year.png")
 
 
+# ------------------------ Part 4: Linear Regression ----------------------
+def enrolment_regression(enr):
+    log("=" * 60)
+    log("PART 4 - LINEAR REGRESSION FORECAST OF TOTAL ENROLMENT")
+    log("=" * 60)
+
+    X, y = enr[["Year"]], enr[ENR_COL]
+    model = LinearRegression().fit(X, y)
+    r2 = model.score(X, y)
+    target = PREDICT_YEAR or int(enr["Year"].max()) + 1
+    prediction = model.predict(pd.DataFrame({"Year": [target]}))[0]
+
+    log(f"Trend: {model.coef_[0]:+,.0f} students per year")
+    log(f"R-squared on the training data: {r2:.3f}")
+    log(f"Predicted enrolment for {target}: {prediction:,.0f}")
+    log()
+    log("Reliability: the model uses only "
+        f"{len(enr)} yearly observations and a straight-line assumption, "
+        "so treat the forecast as a rough estimate, not a precise prediction.")
+    log()
+
+    years = np.arange(enr["Year"].min(), target + 1)
+    line = model.predict(pd.DataFrame({"Year": years}))
+    fig, ax = plt.subplots(figsize=(8, 5))
+    ax.scatter(enr["Year"], y, color="tab:green", label="Actual enrolment", zorder=3)
+    ax.plot(years, line, color="tab:blue", label="Regression line")
+    ax.scatter([target], [prediction], color="red", marker="*", s=180,
+               label=f"Prediction ({target})", zorder=4)
+    ax.set_title("UNISA Enrolment: Actual vs Linear Regression")
+    ax.set_xlabel("Year")
+    ax.set_ylabel("Enrolment")
+    ax.set_xticks(years)
+    ax.grid(True, axis="y")
+    ax.legend()
+    save_chart(fig, "enrolment_regression.png")
 
 
+def main():
+    enr = enrolment_analysis()
+    college_analysis()
+    research_analysis()
+    enrolment_regression(enr)
+
+    RESULTS_DIR.mkdir(exist_ok=True)
+    (RESULTS_DIR / "summary.txt").write_text("\n".join(REPORT), encoding="utf-8")
+    print(f"\nDone. Charts saved to {CHART_DIR}, summary saved to {RESULTS_DIR / 'summary.txt'}")
 
 
-
-
-
+if __name__ == "__main__":
+    main()
