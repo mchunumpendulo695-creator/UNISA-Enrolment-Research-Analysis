@@ -27,13 +27,12 @@ Ranking by graduation rate (highest to lowest):
 7. SCIENCE ENGINEERING AND TECHNOLOGY - 10.56%
 8. GRADUATE STUDIES - 10.48%
 9. ACCOUNTING SCIENCES - 9.94%
-10. OCCASIONAL - 0.00%
 
 Highest graduation rate: GRADUATE SCHOOL OF BUSINESS LEADERSHIP (47.95%)
-Lowest graduation rate:  OCCASIONAL (0.00%)
+Lowest graduation rate:  ACCOUNTING SCIENCES (9.94%)
 Largest gap between enrolments and graduations (headcount): EDUCATION (80,162)
 
-According to my analysis, OCCASIONAL has the weakest graduation rate, while EDUCATION has the largest headcount gap (largely a size effect).
+According to my analysis, ACCOUNTING SCIENCES has the weakest graduation rate, while EDUCATION has the largest headcount gap (largely a size effect).
 
 ============================================================
 PART 3 - RESEARCH PERFORMANCE
@@ -85,4 +84,4 @@ Trend: +1,351 students per year
 R-squared on the training data: 0.015
 Predicted enrolment for 2023: 364,405
 
-Reliability: the model uses only 6 yearly observations and a straight-line assumption, so treat the forecast as a rough estimate, not a precise prediction.
+Reliability: year explains only 1.5% of the variation across 6 observations, so this forecast should not be used.

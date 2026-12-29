@@ -7,7 +7,7 @@ Part 3  Research performance (Masters / PhD graduates, publications)
 Part 4  Linear Regression forecast of total enrolment
 
 Run from the repository root:
-    python python/unisa_analysis.py
+    python python/Unisa_analysis.py
 
 Charts are saved to /charts and a text summary to /results/summary.txt.
 """
@@ -21,7 +21,7 @@ from sklearn.linear_model import LinearRegression
 
 # ----------------------------- Settings ---------------------------------
 ROOT = Path(__file__).resolve().parent.parent
-DATA_DIR = ROOT / "data"
+DATA_DIR = ROOT / "Data"
 CHART_DIR = ROOT / "charts"
 RESULTS_DIR = ROOT / "results"
 
@@ -48,7 +48,7 @@ def load_excel(filename):
     path = DATA_DIR / filename
     if not path.exists():
         sys.exit(f"Missing data file: {path}\n"
-                 "Place your Excel files in the 'data' folder (see README).")
+                 "Place your Excel files in the 'Data' folder (see README).")
     return pd.read_excel(path)
 
 
@@ -108,6 +108,9 @@ def college_analysis():
     cols = ["College", "Year", "College Graduations", "College Enrolment"]
     d = df[df["Year"] == COLLEGE_YEAR][cols].dropna().copy()
     d = d[d["College Enrolment"] > 0]
+    # "Occasional" students are not treated as a college: they are normally
+    # not registered for a qualification, so a graduation rate is meaningless.
+    d = d[d["College"].str.strip().str.upper() != "OCCASIONAL"]
     if d.empty:
         log(f"No usable college rows found for {COLLEGE_YEAR}.")
         return
@@ -138,7 +141,7 @@ def college_analysis():
     ax.set_title(f"Graduation Rate by College ({COLLEGE_YEAR})")
     ax.set_xlabel("Graduation rate (%)")
     ax.grid(True, axis="x")
-    save_chart(fig, "graduation_rate_by_college.png")
+    save_chart(fig, "Graduation_Rate_by_College.png")
 
     by_gap = d.sort_values("Enrolment-Graduation Gap")
     fig, ax = plt.subplots(figsize=(9, 5))
@@ -220,9 +223,8 @@ def enrolment_regression(enr):
     log(f"R-squared on the training data: {r2:.3f}")
     log(f"Predicted enrolment for {target}: {prediction:,.0f}")
     log()
-    log("Reliability: the model uses only "
-        f"{len(enr)} yearly observations and a straight-line assumption, "
-        "so treat the forecast as a rough estimate, not a precise prediction.")
+    log(f"Reliability: year explains only {r2:.1%} of the variation across "
+        f"{len(enr)} observations, so this forecast should not be used.")
     log()
 
     years = np.arange(enr["Year"].min(), target + 1)
